@@ -2,7 +2,7 @@
 const db=()=>new Promise((resolve,reject)=>{const req=indexedDB.open("spectral-sensorium",1);req.onupgradeneeded=()=>req.result.createObjectStore("records");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
 async function operation(mode,key,value){const d=await db();return new Promise((resolve,reject)=>{const tx=d.transaction("records",mode), store=tx.objectStore("records");const r=mode==="readonly"?store.get(key):store.put(value,key);tx.oncomplete=()=>{d.close();resolve(r.result);};tx.onerror=()=>{d.close();reject(tx.error);};});}
 export const storage={get:k=>operation("readonly",k),set:(k,v)=>operation("readwrite",k,v)};
-const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const b64=b=>btoa(Array.from(new Uint8Array(b),v=>String.fromCharCode(v)).join("")).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const un64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
 const enc=new TextEncoder(), dec=new TextDecoder();
 const random=n=>crypto.getRandomValues(new Uint8Array(n));
